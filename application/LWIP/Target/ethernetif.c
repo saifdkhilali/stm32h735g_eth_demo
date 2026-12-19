@@ -766,7 +766,12 @@ void HAL_ETH_RxLinkCallback(void **pStart, void **pEnd, uint8_t *buff, uint16_t 
   }
 
   /* Invalidate data cache because Rx DMA's writing to physical memory makes it stale. */
-  SCB_InvalidateDCache_by_Addr((uint32_t *)buff, Length);
+	/* Temporary workaround: Invalidate DCache only if DCahe is enabled to avoid hardfault */
+	/* TODO: enable DCache and configura MPU */	
+	if ((SCB->CCR & SCB_CCR_DC_Msk) != 0U)
+	{
+    SCB_InvalidateDCache_by_Addr((uint32_t *)buff, Length);
+	}
 
 /* USER CODE END HAL ETH RxLinkCallback */
 }
