@@ -18,13 +18,23 @@ board using a Python script running on a laptop over Ethernet.
 
 ## Development Checklist
 
-- [x] Create and configure the STM32CubeMX project
-- [x] Configure Ethernet and LwIP
-- [x] Configure a static IP address
-- [ ] Resolve the Ethernet HardFault
-- [ ] Verify stable communication using ping
-- [ ] Implement a UDP server on the STM32
-- [ ] Implement a UDP client in Python
-- [ ] Define LED control commands (ON, OFF, TOGGLE)
-- [ ] Control the LED from the Python script
-- [ ] Test and document the communication
+Done:
+- Create and configure the STM32CubeMX project:
+    + No RTOS for now
+    + Plling mode 
+- Configure Ethernet and LwIP
+- Configure a static IP address
+- Hardfault issue: Somewhere in LwIP stack a cache 
+invalidation is called. Solution: bypass cache 
+invalidation until we configure the MPU
+(currently we are trying to keep it simple)
+- Verify stable communication using ping
+
+Ongoing:
+- Implement a UDP server on the STM32
+
+To be Done:
+- Implement a UDP client in Python
+- Define LED control commands (ON, OFF, TOGGLE)
+- Control the LED from the Python script
+- Test and document the communication
