@@ -23,6 +23,7 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "udp_server.h"
 
 /* USER CODE END Includes */
 
@@ -94,7 +95,10 @@ int main(void)
   MX_GPIO_Init();
   MX_LWIP_Init();
   /* USER CODE BEGIN 2 */
-
+	if (!UDP_Server_Init())
+	{
+    Error_Handler();
+	}
   /* USER CODE END 2 */
 
   /* Infinite loop */
