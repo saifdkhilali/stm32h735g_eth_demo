@@ -464,7 +464,7 @@ chkerr:
  * @see udp_disconnect() udp_sendto()
  */
 err_t
-udp_sen(struct udp_pcb *pcb, struct pbuf *p)
+udp_send(struct udp_pcb *pcb, struct pbuf *p)
 {
   LWIP_ERROR("udp_send: invalid pcb", pcb != NULL, return ERR_ARG);
   LWIP_ERROR("udp_send: invalid pbuf", p != NULL, return ERR_ARG);

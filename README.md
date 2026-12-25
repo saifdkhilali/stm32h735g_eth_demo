@@ -9,6 +9,7 @@ as MQTT and TLS encryption.
 
 - STM32H735G-DK
 - Ethernet cable
+- USB cable (ST-LINK and Virtual COM Port)
 - Laptop
 
 ## Development Tools
@@ -16,6 +17,7 @@ as MQTT and TLS encryption.
 - STM32CubeMX V6.19.0
 - Keil MDK-ARM V5.37
 - ARM Compiler V6.18 (ARMCLANG)
+- SEGGER SystemView V4.12a
 - Windows PowerShell
 
 ## Libraries and Middleware
@@ -52,15 +54,37 @@ as MQTT and TLS encryption.
 - [x] Configure interrupt-driven Ethernet reception.
 - [x] Verify semaphore-based synchronization.
 - [x] Resolve ARM Compiler 6 compatibility issues.
-- [x] Validate Ethernet communication using ping.
+- [x] Automate FreeRTOS port restoration using a PowerShell pre-build script.
+- [x] Implement a green LED heartbeat.
+- [x] Resolve standalone execution failure caused by ARM semihosting.
+- [x] Validate Ethernet communication without the debugger.
+
+### SEGGER SystemView Integration
+
+- [x] Integrate SEGGER SystemView with FreeRTOS.
+- [x] Configure the DWT cycle counter.
+- [x] Implement interrupt-based UART trace transport.
+- [x] Use the onboard ST-LINK Virtual COM Port.
+- [x] Verify FreeRTOS event reception without the debugger.
+- [x] Verify Ethernet communication while recording events.
+
+## Network Configuration
+
+| Parameter | Value |
+|---|---|
+| IP Address | 169.254.217.100 |
+| Subnet Mask | 255.255.0.0 |
+| Gateway | 0.0.0.0 |
+| DHCP | Disabled |
+| PHY | LAN8742 |
 
 ## ARM Compiler 6 Compatibility
 
 STM32CubeMX generates the FreeRTOS RVDS portability layer, which is
 incompatible with ARM Compiler 6 in this configuration.
 
-To resolve this issue, the GCC folder was copied from the original
-STM32CubeH7 firmware package into the project.
+The GCC portability layer was copied from the original STM32CubeH7
+firmware package.
 
 The Keil include path and port.c source file were updated to use:
 
@@ -70,5 +94,42 @@ Instead of:
 
     FreeRTOS/Source/portable/RVDS/ARM_CM4F
 
-This modification must be preserved when regenerating the project
-with STM32CubeMX.
+A PowerShell pre-build script automatically restores missing port
+files after STM32CubeMX code regeneration.
+
+    BuildSupport/restore_port.ps1
+
+## Standalone Execution
+
+ARM semihosting caused a HardFault during standalone execution due
+to a BKPT 0xAB instruction issued by the ARM C standard library.
+
+The issue was resolved by disabling semihosting and retargeting
+standard I/O functions in:
+
+    Core/Src/retarget.c
+
+## Runtime Tracing
+
+SEGGER SystemView is integrated to monitor FreeRTOS execution
+through the onboard ST-LINK Virtual COM Port.
+
+| Parameter | Value |
+|---|---|
+| Peripheral | USART3 |
+| Baud rate | 115200 |
+| Data bits | 8 |
+| Parity | None |
+| Stop bits | 1 |
+| Transport | Interrupt-based UART |
+
+SystemView can be enabled or disabled in `FreeRTOSConfig.h`:
+
+```c
+#define ENABLE_SYSTEMVIEW 1
+```
+
+## Known Issues
+
+- SystemView receives FreeRTOS events, but event timestamps remain
+  at zero during standalone execution.

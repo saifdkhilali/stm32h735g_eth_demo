@@ -26,6 +26,8 @@
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "sysview_uart.h"
+#include "SEGGER_SYSVIEW.h"
 
 /* USER CODE END Includes */
 
@@ -144,15 +146,32 @@ void MX_FREERTOS_Init(void) {
 /* USER CODE END Header_StartDefaultTask */
 void StartDefaultTask(void *argument)
 {
-  /* init code for LWIP */
-  MX_LWIP_Init();
-  /* USER CODE BEGIN StartDefaultTask */
-  /* Infinite loop */
-  for(;;)
-  {
-    osDelay(1);
-  }
-  /* USER CODE END StartDefaultTask */
+    /* init code for LWIP */
+    MX_LWIP_Init();
+
+    /* USER CODE BEGIN StartDefaultTask */
+
+    uint32_t last_toggle = osKernelGetTickCount();
+
+    for (;;)
+    {
+#if ENABLE_SYSTEMVIEW
+        (void)SEGGER_SYSVIEW_IsStarted();
+        SYSVIEW_UART_Process();
+#endif
+
+        if ((osKernelGetTickCount() - last_toggle) >= 500U)
+        {
+            HAL_GPIO_TogglePin(LED_GREEN_GPIO_Port,
+                               LED_GREEN_Pin);
+
+            last_toggle = osKernelGetTickCount();
+        }
+
+        osDelay(1);
+    }
+
+    /* USER CODE END StartDefaultTask */
 }
 
 /* Private application code --------------------------------------------------*/

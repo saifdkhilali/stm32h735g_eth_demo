@@ -21,10 +21,12 @@
 #include "FreeRTOS.h"
 #include "cmsis_os2.h"
 #include "lwip.h"
+#include "usart.h"
 #include "gpio.h"
 
 /* Private includes ----------------------------------------------------------*/
 /* USER CODE BEGIN Includes */
+#include "sysview_uart.h"
 
 /* USER CODE END Includes */
 
@@ -95,8 +97,34 @@ int main(void)
 
   /* Initialize all configured peripherals */
   MX_GPIO_Init();
+  MX_USART3_UART_Init();
   /* USER CODE BEGIN 2 */
-	
+#if ENABLE_SYSTEMVIEW
+
+    /* Enable tracing */
+    CoreDebug->DEMCR |= CoreDebug_DEMCR_TRCENA_Msk;
+
+    /* Unlock DWT registers */
+    DWT->LAR = 0xC5ACCE55UL;
+
+    /* Reset cycle counter */
+    DWT->CYCCNT = 0U;
+
+    /* Enable cycle counter */
+    DWT->CTRL |= DWT_CTRL_CYCCNTENA_Msk;
+
+    /* Initialize SystemView */
+    traceSTART();
+		/* Initialize SystemView */
+
+
+/* Initialize SystemView UART transport */
+if (!SYSVIEW_UART_Init())
+{
+    Error_Handler();
+}
+#endif
+
   /* USER CODE END 2 */
 
   /* Init scheduler */
